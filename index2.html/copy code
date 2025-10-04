@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Task Management Template | Trello</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --trello-blue: #026aa7;
+            --light-gray: #f4f5f7;
+            --medium-gray: #ebecf0;
+            --dark-gray: #5e6c84;
+            --white: #ffffff;
+        }
+        
+        body {
+            background-color: var(--trello-blue);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar-trello {
+            background-color: rgba(0, 0, 0, 0.15);
+            padding: 8px 16px;
+        }
+        
+        .nav-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .template-badge {
+            background-color: rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .nav-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 3px;
+            padding: 6px 12px;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        
+        .nav-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .board-container {
+            margin: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 10px;
+        }
+        
+        .list-container {
+            display: inline-block;
+            vertical-align: top;
+            width: 272px;
+            margin-right: 12px;
+            background-color: var(--medium-gray);
+            border-radius: 3px;
+            padding: 8px;
+            white-space: normal;
+        }
+        
+        .list-header {
+            font-weight: 600;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .card-item {
+            background-color: var(--white);
+            border-radius: 3px;
+            box-shadow: 0 1px 0 rgba(9, 30, 66, 0.25);
+            padding: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        
+        .card-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .add-card {
+            color: var(--dark-gray);
+            padding: 8px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .add-card:hover {
+            background-color: rgba(9, 30, 66, 0.08);
+            color: var(--dark-gray);
+        }
+        
+        .sidebar {
+            background-color: var(--light-gray);
+            width: 339px;
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100%;
+            padding: 16px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .sidebar.show {
+            transform: translateX(0);
+        }
+        
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+        
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .filter-option, .visibility-option {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+        
+        .menu-option {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--medium-gray);
+            cursor: pointer;
+        }
+        
+        .menu-option:hover {
+            background-color: var(--medium-gray);
+        }
+        
+        .date-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--medium-gray);
+        }
+        
+        .date-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+        
+        .btn-add-list {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 272px;
+            padding: 12px;
+            border-radius: 3px;
+        }
+        
+        .btn-add-list:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .list-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+        
+        .list-actions button {
+            background: none;
+            border: none;
+            color: var(--dark-gray);
+            padding: 4px 8px;
+            border-radius: 3px;
+        }
+        
+        .list-actions button:hover {
+            background-color: rgba(9, 30, 66, 0.08);
+        }
+        
+        .card-description {
+            color: var(--dark-gray);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .form-control-sm {
+            font-size: 14px;
+        }
+        
+        .btn-sm {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-trello">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center">
+                <h3 class="nav-title me-3">Daily Task Management Template | Trello</h3>
+                <div class="template-badge">Template</div>
+            </div>
+            
+            <div class="d-flex align-items-center">
+                <button class="nav-button me-2">
+                    <i class="bi bi-list"></i> <i class="bi bi-chevron-down"></i>
+                </button>
+                <button class="nav-button me-2">
+                    <i class="bi bi-layout-three-columns"></i>
+                </button>
+                <button class="nav-button me-2">
+                    <i class="bi bi-star"></i>
+                </button>
+                <button class="nav-button me-2">
+                    <i class="bi bi-globe"></i>
+                </button>
+                <button class="nav-button" id="menu-button">
+                    <i class="bi bi-three-dots"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Board Content -->
+    <div class="board-container">
+        <div class="d-flex">
+            <!-- Backlog List -->
+            <div class="list-container">
+                <div class="list-header">Backlog</div>
+                <div class="card-description mb-2">List of tasks you want to do at some point.</div>
+                
+                <div class="card-item">
+                    <div>Research new project ideas</div>
+                </div>
+                <div class="card-item">
+                    <div>Update portfolio website</div>
+                </div>
+                <div class="card-item">
+                    <div>Learn new framework</div>
+                </div>
+                
+                <div class="add-card">
+                    <i class="bi bi-plus"></i> Add a card
+                </div>
+            </div>
+            
+            <!-- To Do Today List -->
+            <div class="list-container">
+                <div class="list-header">To Do Today</div>
+                <div class="card-description mb-2">Tasks you want to do today. Usually you would move something from the backlog.</div>
+                <div class="card-description mb-2">Tasks from Daily Tasks are copied here on a daily basis.</div>
+                
+                <div class="card-item">
+                    <div>Complete project proposal</div>
+                </div>
+                <div class="card-item">
+                    <div>Team meeting at 10 AM</div>
+                </div>
+                <div class="card-item">
+                    <div>Review pull requests</div>
+                </div>
+                
+                <div class="add-card">
+                    <i class="bi bi-plus"></i> Add a card
+                </div>
+            </div>
+            
+            <!-- Done Today List -->
+            <div class="list-container">
+                <div class="list-header">Done Today</div>
+                
+                <div class="date-section">
+                    <div class="date-title">Thursday, February 10th 2024</div>
+                    <div class="card-item">
+                        <div>Fixed bug in login system</div>
+                    </div>
+                    <div class="card-item">
+                        <div>Deployed new feature</div>
+                    </div>
+                </div>
+                
+                <div class="date-section">
+                    <div class="date-title">Wednesday, February 9th 2024</div>
+                    <div class="card-item">
+                        <div>Created wireframes</div>
+                    </div>
+                    <div class="card-item">
+                        <div>Client presentation</div>
+                    </div>
+                </div>
+                
+                <div class="add-card">
+                    <i class="bi bi-plus"></i> Add a card
+                </div>
+            </div>
+            
+            <!-- Add List Button -->
+            <button class="btn-add-list me-2">
+                <i class="bi bi-plus-lg"></i> Add another list
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5>Menu</h5>
+            <button type="button" class="btn-close" id="close-sidebar"></button>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">About this template</div>
+            <div class="menu-option">Visibility: Public</div>
+            <div class="menu-option">Print, export, and share</div>
+            <div class="menu-option">Unstar</div>
+            <div class="menu-option">Labels</div>
+            <div class="menu-option">Archived items</div>
+            <div class="menu-option">Expand all lists</div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">Filter</div>
+            
+            <div class="mb-3">
+                <label class="form-label">Keyword</label>
+                <input type="text" class="form-control form-control-sm" placeholder="Enter a keyword...">
+                <div class="form-text">Search cards, members, labels, and more.</div>
+            </div>
+            
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="completeCheck">
+                    <label class="form-check-label" for="completeCheck">
+                        Marked as complete
+                    </label>
+                </div>
+            </div>
+            
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="incompleteCheck">
+                    <label class="form-check-label" for="incompleteCheck">
+                        Not marked as complete
+                    </label>
+                </div>
+            </div>
+            
+            <div class="sidebar-title mt-3">Due date</div>
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="noDates">
+                    <label class="form-check-label" for="noDates">
+                        No dates
+                    </label>
+                </div>
+            </div>
+            
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="overdue">
+                    <label class="form-check-label" for="overdue">
+                        Overdue
+                    </label>
+                </div>
+            </div>
+            
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="nextDay">
+                    <label class="form-check-label" for="nextDay">
+                        Due in the next day
+                    </label>
+                </div>
+            </div>
+            
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="nextWeek">
+                    <label class="form-check-label" for="nextWeek">
+                        Due in the next week
+                    </label>
+                </div>
+            </div>
+            
+            <div class="filter-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="nextMonth">
+                    <label class="form-check-label" for="nextMonth">
+                        Due in the next month
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">Change visibility</div>
+            
+            <div class="visibility-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="visibility" id="private">
+                    <label class="form-check-label" for="private">
+                        Private<br>
+                        <small class="text-muted">Only board members can see and edit this template.</small>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="visibility-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="visibility" id="workspace">
+                    <label class="form-check-label" for="workspace">
+                        Workspace<br>
+                        <small class="text-muted">All members of the Trello Templates Workspace can see this template. Only board admins can edit.</small>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="visibility-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="visibility" id="organization">
+                    <label class="form-check-label" for="organization">
+                        Organization<br>
+                        <small class="text-muted">All members of the organization can see this template. The board must be added to an enterprise Workspace to enable this.</small>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="visibility-option">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="visibility" id="public" checked>
+                    <label class="form-check-label" for="public">
+                        Public<br>
+                        <small class="text-muted">Anyone on the internet can see this template. Only board admins can edit.</small>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuButton = document.getElementById('menu-button');
+            const closeSidebar = document.getElementById('close-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            
+            menuButton.addEventListener('click', function() {
+                sidebar.classList.add('show');
+                overlay.classList.add('show');
+            });
+            
+            closeSidebar.addEventListener('click', function() {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+            
+            overlay.addEventListener('click', function() {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+        });
+    </script>
+</body>
+</html>
